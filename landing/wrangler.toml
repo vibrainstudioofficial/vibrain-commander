@@ -1,10 +1,16 @@
 name = "vibrain-commander-landing"
 main = "src/worker.js"
-compatibility_date = "2026-01-01"
+compatibility_date = "2026-12-13"
 
 [assets]
 directory = "./public"
 binding = "ASSETS"
+
+[observability]
+enabled = true
+
+[observability.traces]
+enabled = true
 
 [[routes]]
 pattern = "commander.vibrain.id"
