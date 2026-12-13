@@ -1,26 +1,27 @@
-/* Vibrain Commander Landing Page — Sharp Architectural Material Style (0px rounding) */
+/* Vibrain Commander Landing Page — Sharp Light & Classic Norton Commander Themes (0px rounding) */
 :root {
-  --bg: #131314;
-  --surface: #1e1f20;
-  --surface-alt: #252729;
-  --chip: #2b2d30;
-  --border: #3c4043;
-  --divider: #2e3033;
-  --text: #e8eaed;
-  --text-sec: #9aa0a6;
-  --text-muted: #70757a;
-  --blue: #4285f4;
-  --blue-strong: #8ab4f8;
-  --blue-bg: #004a77;
-  --blue-fg: #c2e7ff;
+  /* Classic Norton Commander Palette (Navy Blue / Cyan / Bright Yellow) */
+  --bg: #000080;
+  --surface: #0000aa;
+  --surface-alt: #000066;
+  --chip: #002288;
+  --border: #55ffff;
+  --divider: #00aaaa;
+  --text: #88ffff;
+  --text-sec: #55ffff;
+  --text-muted: #77aadd;
+  --blue: #00aaaa;
+  --blue-strong: #ffff55;
+  --blue-bg: #00aaaa;
+  --blue-fg: #000000;
   --green: #34a853;
-  --neon: #55e800;
-  --yellow: #fbbc04;
+  --neon: #ffff55;
+  --yellow: #ffff55;
   --amber: #f9ab00;
-  --red: #ea4335;
-  --purple: #a142f4;
-  --btn-primary-bg: #1a73e8;
-  --btn-primary-fg: #ffffff;
+  --red: #aa0000;
+  --purple: #ff55ff;
+  --btn-primary-bg: #00aaaa;
+  --btn-primary-fg: #000000;
   --font-ui: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", "Consolas", monospace;
 }

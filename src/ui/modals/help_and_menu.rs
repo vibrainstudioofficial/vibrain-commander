@@ -214,6 +214,9 @@ pub fn show_about_modal(
 
             ui.add_space(14.0);
             ui.horizontal(|ui| {
+                if material_button(ui, "Check Updates", ButtonStyle::Tonal, false, pal).clicked() {
+                    outcome = ModalOutcome::RunAction(Action::CheckForUpdates { silent: false });
+                }
                 if material_button(ui, "Open GitHub", ButtonStyle::Tonal, false, pal).clicked() {
                     let _ = open::that_detached(REPO_URL);
                 }

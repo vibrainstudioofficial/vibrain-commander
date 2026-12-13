@@ -9,6 +9,7 @@ mod sftp;
 mod state;
 mod theme;
 mod ui;
+mod updater;
 
 use app::CommanderApp;
 use std::sync::Arc;

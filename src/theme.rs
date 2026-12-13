@@ -19,9 +19,18 @@ pub const FONT_SIZE_MAIN: f32 = 14.0;
 pub const FONT_SIZE_SMALL: f32 = 12.5;
 pub const ROW_HEIGHT: f32 = 26.0;
 
+// Classic Norton Commander VGA Accent Colors
+pub const NC_NAVY_DEEP: Color32 = Color32::from_rgb(0x00, 0x00, 0x80);
+pub const NC_NAVY: Color32 = Color32::from_rgb(0x00, 0x00, 0xAA);
+pub const NC_NAVY_DARK: Color32 = Color32::from_rgb(0x00, 0x00, 0x66);
+pub const NC_CYAN: Color32 = Color32::from_rgb(0x00, 0xAA, 0xAA);
+pub const NC_CYAN_BRIGHT: Color32 = Color32::from_rgb(0x55, 0xFF, 0xFF);
+pub const NC_YELLOW: Color32 = Color32::from_rgb(0xFF, 0xFF, 0x55);
+pub const NC_RED: Color32 = Color32::from_rgb(0xAA, 0x00, 0x00);
+
 #[derive(Debug, Clone, Copy)]
 pub struct Palette {
-    pub dark: bool,
+    pub classic: bool,
     pub canvas_bg: Color32,
     pub card_bg: Color32,
     pub surface_alt: Color32,
@@ -49,38 +58,40 @@ pub struct Palette {
 }
 
 impl Palette {
-    pub fn for_mode(dark: bool) -> Self {
-        if dark {
+    /// `classic == true` -> Classic Norton Commander theme (Navy Blue / Cyan / Yellow).
+    /// `classic == false` -> Modern Sharp Light theme.
+    pub fn for_mode(classic: bool) -> Self {
+        if classic {
             Self {
-                dark: true,
-                canvas_bg: Color32::from_rgb(0x13, 0x13, 0x14),
-                card_bg: Color32::from_rgb(0x1E, 0x1F, 0x20),
-                surface_alt: Color32::from_rgb(0x28, 0x2A, 0x2C),
-                surface_chip: Color32::from_rgb(0x2B, 0x2D, 0x30),
-                border: Color32::from_rgb(0x3C, 0x40, 0x43),
-                divider: Color32::from_rgb(0x2E, 0x30, 0x33),
-                active_ring: Color32::from_rgb(0x8A, 0xB4, 0xF8),
-                text_primary: Color32::from_rgb(0xE8, 0xEA, 0xED),
-                text_secondary: Color32::from_rgb(0x9A, 0xA0, 0xA6),
-                text_muted: Color32::from_rgb(0x70, 0x75, 0x7A),
-                cursor_active_bg: Color32::from_rgb(0x00, 0x4A, 0x77),
-                cursor_active_fg: Color32::from_rgb(0xC2, 0xE7, 0xFF),
-                cursor_inactive_bg: Color32::from_rgb(0x2A, 0x2D, 0x32),
-                row_hover_bg: Color32::from_rgb(0x26, 0x28, 0x2B),
-                selected_bg: Color32::from_rgb(0x3A, 0x2E, 0x14),
-                selected_accent: Color32::from_rgb(0xFD, 0xD6, 0x63),
-                primary_btn_bg: Color32::from_rgb(0x8A, 0xB4, 0xF8),
-                primary_btn_fg: Color32::from_rgb(0x06, 0x2E, 0x6F),
-                danger_bg: Color32::from_rgb(0xF2, 0x8B, 0x82),
-                danger_tint: Color32::from_rgb(0x41, 0x1B, 0x1A),
-                danger_fg: Color32::from_rgb(0x5C, 0x10, 0x0D),
-                toast_bg: Color32::from_rgb(0xE8, 0xEA, 0xED),
-                toast_fg: Color32::from_rgb(0x1F, 0x1F, 0x1F),
-                search_match_bg: Color32::from_rgb(0x5A, 0x45, 0x10),
+                classic: true,
+                canvas_bg: NC_NAVY_DEEP,
+                card_bg: NC_NAVY,
+                surface_alt: NC_NAVY_DARK,
+                surface_chip: Color32::from_rgb(0x00, 0x22, 0x88),
+                border: NC_CYAN_BRIGHT,
+                divider: NC_CYAN,
+                active_ring: NC_YELLOW,
+                text_primary: Color32::from_rgb(0x88, 0xFF, 0xFF),
+                text_secondary: NC_CYAN_BRIGHT,
+                text_muted: Color32::from_rgb(0x66, 0x99, 0xCC),
+                cursor_active_bg: NC_CYAN,
+                cursor_active_fg: Color32::BLACK,
+                cursor_inactive_bg: Color32::from_rgb(0x00, 0x33, 0x88),
+                row_hover_bg: Color32::from_rgb(0x00, 0x1A, 0xBB),
+                selected_bg: Color32::from_rgb(0x00, 0x2B, 0x77),
+                selected_accent: NC_YELLOW,
+                primary_btn_bg: NC_CYAN,
+                primary_btn_fg: Color32::BLACK,
+                danger_bg: NC_RED,
+                danger_tint: Color32::from_rgb(0x66, 0x00, 0x00),
+                danger_fg: Color32::WHITE,
+                toast_bg: NC_YELLOW,
+                toast_fg: Color32::BLACK,
+                search_match_bg: Color32::from_rgb(0x00, 0x66, 0x99),
             }
         } else {
             Self {
-                dark: false,
+                classic: false,
                 canvas_bg: Color32::from_rgb(0xF0, 0xF4, 0xF9),
                 card_bg: Color32::from_rgb(0xFF, 0xFF, 0xFF),
                 surface_alt: Color32::from_rgb(0xF8, 0xFA, 0xFD),
@@ -170,8 +181,8 @@ pub fn install_fonts(ctx: &egui::Context) {
     ctx.set_fonts(fonts);
 }
 
-pub fn apply_google_theme(ctx: &egui::Context, dark: bool) {
-    let p = Palette::for_mode(dark);
+pub fn apply_google_theme(ctx: &egui::Context, classic: bool) {
+    let p = Palette::for_mode(classic);
 
     let mut style = (*ctx.style()).clone();
     style.text_styles = [
@@ -189,7 +200,7 @@ pub fn apply_google_theme(ctx: &egui::Context, dark: bool) {
     style.spacing.scroll.bar_width = 8.0;
     style.spacing.scroll.floating = false;
 
-    let mut visuals = if dark { Visuals::dark() } else { Visuals::light() };
+    let mut visuals = if classic { Visuals::dark() } else { Visuals::light() };
     visuals.panel_fill = p.canvas_bg;
     visuals.window_fill = p.card_bg;
     visuals.extreme_bg_color = p.surface_alt;
@@ -205,7 +216,7 @@ pub fn apply_google_theme(ctx: &egui::Context, dark: bool) {
         offset: Vec2::new(2.0, 3.0),
         blur: 8.0,
         spread: 0.0,
-        color: Color32::from_black_alpha(if dark { 110 } else { 32 }),
+        color: Color32::from_black_alpha(if classic { 145 } else { 32 }),
     };
     visuals.window_shadow = visuals.popup_shadow;
 
@@ -248,14 +259,14 @@ pub fn draw_entry_icon(painter: &Painter, rect: Rect, entry: &FileEntry, pal: &P
 
     match entry.kind {
         FileKind::ParentDir => {
-            let bg = if pal.dark {
-                Color32::from_rgb(0x28, 0x35, 0x48)
+            let bg = if pal.classic {
+                NC_NAVY_DARK
             } else {
                 Color32::from_rgb(0xE8, 0xF0, 0xFE)
             };
             let box_r = Rect::from_center_size(c, Vec2::splat(16.0));
             painter.rect_filled(box_r, Rounding::ZERO, bg);
-            let arrow_col = if pal.dark { pal.active_ring } else { GOOGLE_BLUE };
+            let arrow_col = if pal.classic { NC_YELLOW } else { GOOGLE_BLUE };
             let st = Stroke::new(1.8_f32, arrow_col);
             painter.line_segment([Pos2::new(c.x, c.y + 4.0), Pos2::new(c.x, c.y - 4.0)], st);
             painter.line_segment([Pos2::new(c.x - 3.5, c.y - 0.5), Pos2::new(c.x, c.y - 4.0)], st);
@@ -272,8 +283,8 @@ pub fn draw_entry_icon(painter: &Painter, rect: Rect, entry: &FileEntry, pal: &P
         _ => {
             let accent = alpha(file_accent_color(entry));
             let page = Rect::from_min_size(Pos2::new(c.x - 6.5, c.y - 8.0), Vec2::new(13.0, 16.0));
-            let page_bg = if pal.dark {
-                Color32::from_rgb(0x32, 0x35, 0x3A)
+            let page_bg = if pal.classic {
+                NC_NAVY_DARK
             } else {
                 Color32::WHITE
             };
@@ -283,8 +294,8 @@ pub fn draw_entry_icon(painter: &Painter, rect: Rect, entry: &FileEntry, pal: &P
             let badge = Rect::from_min_size(Pos2::new(page.left() + 2.0, page.top() + 2.5), Vec2::new(9.0, 3.0));
             painter.rect_filled(badge, Rounding::ZERO, accent);
 
-            let line_col = if pal.dark {
-                Color32::from_rgb(0x88, 0x8E, 0x96)
+            let line_col = if pal.classic {
+                NC_CYAN_BRIGHT
             } else {
                 Color32::from_rgb(0xBD, 0xC1, 0xC6)
             };
@@ -386,18 +397,18 @@ pub fn draw_icon_eye(painter: &Painter, rect: Rect, color: Color32, showing_hidd
     }
 }
 
-/// Sun (for switching to Light) or Moon (for switching to Dark)
+/// Sun (in Classic mode -> switch to Light) or Retro Classic NC Badge (in Light mode -> switch to Classic)
 pub fn draw_icon_theme(
     painter: &Painter,
     rect: Rect,
     color: Color32,
-    bg: Color32,
-    is_dark_now: bool,
+    _bg: Color32,
+    is_classic_now: bool,
 ) {
     let c = rect.center();
     let st = Stroke::new(1.5_f32, color);
-    if is_dark_now {
-        // Draw Sun (click to go Light)
+    if is_classic_now {
+        // Draw Sun (click to switch to Light theme)
         painter.circle_stroke(c, 3.5, st);
         for i in 0..8 {
             let a = i as f32 * std::f32::consts::FRAC_PI_4;
@@ -406,10 +417,17 @@ pub fn draw_icon_theme(
             painter.line_segment([p1, p2], st);
         }
     } else {
-        // Draw Crescent Moon (click to go Dark) matching exact button bg
-        painter.circle_filled(c, 5.8, color);
-        let cutout = Pos2::new(c.x + 3.0, c.y - 2.0);
-        painter.circle_filled(cutout, 4.9, bg);
+        // Draw mini Classic Norton Commander blue/cyan dual-pane icon (click to switch to Classic)
+        let frame = Rect::from_center_size(c, Vec2::new(15.0, 12.0));
+        painter.rect_filled(frame, Rounding::ZERO, NC_NAVY);
+        painter.rect_stroke(frame, Rounding::ZERO, Stroke::new(1.2_f32, NC_CYAN));
+        painter.line_segment(
+            [Pos2::new(c.x, frame.top() + 1.0), Pos2::new(c.x, frame.bottom() - 1.0)],
+            Stroke::new(1.2_f32, NC_CYAN_BRIGHT),
+        );
+        // Yellow active cursor accent inside left mini pane
+        let hl = Rect::from_min_size(Pos2::new(frame.left() + 2.0, frame.top() + 3.0), Vec2::new(4.5, 2.5));
+        painter.rect_filled(hl, Rounding::ZERO, NC_YELLOW);
     }
 }
 

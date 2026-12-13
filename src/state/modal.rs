@@ -2,6 +2,7 @@ use crate::action::PaneSide;
 use crate::config::SftpSiteProfile;
 use crate::fs::drives::DriveInfo;
 use crate::fs::viewer::ViewerContent;
+use crate::updater::ReleaseInfo;
 use std::collections::HashSet;
 use std::path::PathBuf;
 
@@ -234,6 +235,16 @@ pub enum ActiveModal {
     None,
     Help,
     About,
+    UpdateChecking,
+    UpdatePrompt {
+        release: ReleaseInfo,
+    },
+    Updating {
+        version: String,
+        downloaded: u64,
+        total: u64,
+        installing: bool,
+    },
     UserMenu {
         cursor: usize,
     },

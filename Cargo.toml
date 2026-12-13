@@ -1,6 +1,6 @@
 [package]
 name = "vibrain-commander"
-version = "0.1.0"
+version = "1.0.0"
 edition = "2021"
 description = "Vibrain Commander — Fast dual-pane desktop file explorer & SFTP client in 100% Rust"
 license = "MIT"
@@ -25,6 +25,7 @@ toml = "0.8"
 directories = "5"
 arboard = "3"
 image = { version = "0.25", default-features = false, features = ["png"] }
+ureq = { version = "3.6", default-features = false, features = ["native-tls", "gzip", "json"] }
 tokio = { version = "1", features = ["rt", "rt-multi-thread", "io-util", "net", "time"] }
 russh = { version = "0.66", default-features = false, features = [
     "ring",

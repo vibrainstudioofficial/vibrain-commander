@@ -3,6 +3,7 @@ pub mod file_ops;
 pub mod help_and_menu;
 pub mod progress;
 pub mod sftp_manager;
+pub mod update_modal;
 pub mod viewer_modal;
 
 use crate::action::{Action, PaneSide};
@@ -12,6 +13,7 @@ use crate::sftp::SftpConnectParams;
 use crate::state::job::ActiveJob;
 use crate::state::modal::ActiveModal;
 use crate::theme::Palette;
+use crate::updater::ReleaseInfo;
 use egui::Context;
 use std::path::PathBuf;
 
@@ -49,6 +51,8 @@ pub enum ModalOutcome {
         params: SftpConnectParams,
     },
     CancelSftpConnect,
+    StartSilentUpdate(ReleaseInfo),
+    CancelSilentUpdate,
     RunAction(Action),
     ConfirmQuit,
 }
@@ -71,6 +75,23 @@ pub fn show_active_modal(
         ActiveModal::None => ModalOutcome::None,
         ActiveModal::Help => help_and_menu::show_help_modal(ctx, pal),
         ActiveModal::About => help_and_menu::show_about_modal(ctx, logo, pal),
+        ActiveModal::UpdateChecking => update_modal::show_update_checking_modal(ctx, pal),
+        ActiveModal::UpdatePrompt { release } => {
+            update_modal::show_update_prompt_modal(ctx, release, pal)
+        }
+        ActiveModal::Updating {
+            version,
+            downloaded,
+            total,
+            installing,
+        } => update_modal::show_updating_modal(
+            ctx,
+            version,
+            *downloaded,
+            *total,
+            *installing,
+            pal,
+        ),
         ActiveModal::UserMenu { cursor } => help_and_menu::show_user_menu_modal(ctx, cursor, pal),
         ActiveModal::DrivePicker {
             side,

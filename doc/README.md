@@ -28,6 +28,7 @@ Proyek ini dirancang untuk Windows (dengan fondasi cross-platform), ringan, star
 | 4 | [04-ui-and-keybindings.md](./04-ui-and-keybindings.md) | Layout layar utama (wireframe), palet warna retro NC, desain dialog, dan peta shortcut keyboard lengkap |
 | 5 | [05-development-plan.md](./05-development-plan.md) | Milestone implementasi bertahap, strategi pengujian, dan panduan build release |
 | 6 | [06-sftp.md](./06-sftp.md) | Panduan fitur SFTP bergaya FileZilla (Site Manager, Password/SSH Key, Upload/Download) |
+| 7 | [07-auto-update.md](./07-auto-update.md) | Sistem Auto-Update & Silent Install untuk edisi Installed dan Portable |
 
 ---
 

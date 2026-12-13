@@ -1,13 +1,13 @@
 const REPO = "vibrainstudioofficial/vibrain-commander";
 const FALLBACK_RELEASE = {
-  version: "v0.1.0",
+  version: "v1.0.0",
   published_at: "2026-12-13",
-  html_url: `https://github.com/${REPO}/releases/tag/v0.1.0`,
-  setup_url: `https://github.com/${REPO}/releases/download/v0.1.0/VibrainCommander-0.1.0-win64-setup.exe`,
-  setup_size: 4812000,
-  portable_url: `https://github.com/${REPO}/releases/download/v0.1.0/VibrainCommander-0.1.0-win64-portable.zip`,
-  portable_size: 3680000,
-  checksums_url: `https://github.com/${REPO}/releases/download/v0.1.0/SHA256SUMS.txt`,
+  html_url: `https://github.com/${REPO}/releases/tag/v1.0.0`,
+  setup_url: `https://github.com/${REPO}/releases/download/v1.0.0/VibrainCommander-1.0.0-win64-setup.exe`,
+  setup_size: 4850000,
+  portable_url: `https://github.com/${REPO}/releases/download/v1.0.0/VibrainCommander-1.0.0-win64-portable.zip`,
+  portable_size: 3750000,
+  checksums_url: `https://github.com/${REPO}/releases/download/v1.0.0/SHA256SUMS.txt`,
 };
 
 async function fetchLatestRelease(ctx) {

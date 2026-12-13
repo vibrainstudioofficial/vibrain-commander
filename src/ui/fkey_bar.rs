@@ -91,35 +91,24 @@ fn dock_colors(
     hovered: bool,
     pal: &Palette,
 ) -> (Color32, Color32, Color32, Color32, Color32) {
-    if pal.dark {
+    if pal.classic {
+        // Authentic Classic Norton Commander Function Key Bar: Black keycap + Cyan label
         match tint {
-            DockTint::Blue => {
-                let bg = if hovered {
-                    Color32::from_rgb(0x16, 0x3D, 0x66)
-                } else {
-                    Color32::from_rgb(0x1A, 0x2B, 0x3E)
-                };
-                (bg, Color32::from_rgb(0x0B, 0x57, 0xD0), Color32::WHITE, Color32::from_rgb(0xA8, 0xC7, 0xFA), Color32::from_rgb(0x28, 0x4B, 0x73))
-            }
-            DockTint::Green => {
-                let bg = if hovered {
-                    Color32::from_rgb(0x14, 0x42, 0x28)
-                } else {
-                    Color32::from_rgb(0x17, 0x2E, 0x21)
-                };
-                (bg, theme::GOOGLE_GREEN, Color32::BLACK, Color32::from_rgb(0x81, 0xC9, 0x95), Color32::from_rgb(0x24, 0x54, 0x38))
-            }
             DockTint::Red => {
                 let bg = if hovered {
-                    Color32::from_rgb(0x52, 0x1E, 0x1D)
+                    Color32::from_rgb(0xCC, 0x22, 0x22)
                 } else {
-                    Color32::from_rgb(0x36, 0x1B, 0x1A)
+                    theme::NC_RED
                 };
-                (bg, theme::GOOGLE_RED, Color32::WHITE, Color32::from_rgb(0xF2, 0x8B, 0x82), Color32::from_rgb(0x66, 0x2A, 0x28))
+                (bg, Color32::BLACK, theme::NC_YELLOW, Color32::WHITE, theme::NC_YELLOW)
             }
-            DockTint::Neutral => {
-                let bg = if hovered { pal.surface_chip } else { pal.card_bg };
-                (bg, pal.surface_alt, pal.text_secondary, pal.text_primary, pal.border)
+            DockTint::Green => {
+                let bg = if hovered { theme::NC_CYAN_BRIGHT } else { theme::NC_CYAN };
+                (bg, Color32::BLACK, Color32::from_rgb(0x55, 0xFF, 0x55), Color32::BLACK, theme::NC_CYAN_BRIGHT)
+            }
+            DockTint::Blue | DockTint::Neutral => {
+                let bg = if hovered { theme::NC_CYAN_BRIGHT } else { theme::NC_CYAN };
+                (bg, Color32::BLACK, Color32::WHITE, Color32::BLACK, theme::NC_CYAN_BRIGHT)
             }
         }
     } else {

@@ -54,6 +54,8 @@ pub enum Action {
     // F1 - F10 Classic Operations
     OpenHelp,
     OpenAbout,
+    CheckForUpdates { silent: bool },
+    OpenUpdateModal,
     OpenUserMenu,
     ViewCurrentFile,
     EditCurrentFile,

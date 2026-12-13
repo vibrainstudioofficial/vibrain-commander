@@ -34,15 +34,16 @@
 - **Native Windows Integration**:
   - Instant Drive Picker (`Alt+F1` / `Alt+F2`) with volume labels & storage usage bars.
   - Native Windows Recycle Bin, hidden/system attribute toggle (`Ctrl+H`), mini command bar (`>_`) with built-in `cd`, and single standalone `.exe` (~10 MB, no console window).
-- **Light & Dark Themes**: Instant Light/Dark switch right in the top bar, persisted in `config.toml`.
+- **Auto-Update with Silent Install**: Automatic background check on startup + manual `Options → Check for Updates`. Downloads the latest release with a live progress bar and installs completely silently (Inno Setup `/VERYSILENT` for Installed, hidden auto-extract & relaunch for Portable preserving `config.toml`).
+- **Light & Classic Norton Commander Themes**: Instant switch between crisp modern **Light** mode and iconic **Classic Norton Commander** navy-blue/cyan/yellow mode right from the top bar, persisted in `config.toml`.
 
 ---
 
 ## Download & Installation (Windows x64)
 
-Download the latest release from the **GitHub Releases** page:
-- **Installer (`VibrainCommander-0.1.0-win64-setup.exe`)** — Standard Windows installer with Start Menu & Desktop shortcuts and native uninstaller.
-- **Portable (`VibrainCommander-0.1.0-win64-portable.zip`)** — Extract anywhere (including USB drives) and run `VibrainCommander.exe`. Includes `portable.flag` so `config.toml` stays inside the portable folder instead of `%APPDATA%`.
+Download the latest release from [commander.vibrain.id](https://commander.vibrain.id) or the **GitHub Releases** page:
+- **Installer (`VibrainCommander-1.0.0-win64-setup.exe`)** — Standard Windows installer with Start Menu & Desktop shortcuts, silent auto-update support, and native uninstaller.
+- **Portable (`VibrainCommander-1.0.0-win64-portable.zip`)** — Extract anywhere (including USB drives) and run `VibrainCommander.exe`. Includes `portable.flag` so `config.toml` stays inside the portable folder instead of `%APPDATA%`.
 
 ---
 
@@ -101,6 +102,7 @@ Full technical documentation lives in [`doc/`](doc/README.md):
 - [UI Design & Keybindings](doc/04-ui-and-keybindings.md)
 - [Development Plan & Testing](doc/05-development-plan.md)
 - [SFTP Client Guide](doc/06-sftp.md)
+- [Auto-Update & Silent Install](doc/07-auto-update.md)
 
 ---
 

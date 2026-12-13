@@ -22,6 +22,9 @@ use crate::ui::fkey_bar::show_fkey_bar;
 use crate::ui::menubar::show_menu_bar;
 use crate::ui::modals::{show_active_modal, show_job_modal, JobModalOutcome, ModalOutcome};
 use crate::ui::pane_view::show_pane;
+use crate::updater::{
+    check_for_update, execute_silent_update, ReleaseInfo, UpdateCheckOutcome, UpdateInstallEvent,
+};
 use egui::{CentralPanel, Context, Pos2, Rect, Vec2};
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -36,6 +39,16 @@ struct PendingSftpConnect {
     rx: mpsc::Receiver<SftpConnectResult>,
 }
 
+struct PendingUpdateCheck {
+    silent: bool,
+    rx: mpsc::Receiver<Result<UpdateCheckOutcome, String>>,
+}
+
+struct PendingUpdateInstall {
+    rx: mpsc::Receiver<UpdateInstallEvent>,
+    cancel_flag: Arc<AtomicBool>,
+}
+
 pub struct CommanderApp {
     pub config: AppConfig,
     pub left: PaneState,
@@ -44,6 +57,9 @@ pub struct CommanderApp {
     pub modal: ActiveModal,
     pub active_job: Option<ActiveJob>,
     pending_sftp_connect: Option<PendingSftpConnect>,
+    pending_update_check: Option<PendingUpdateCheck>,
+    pending_update_install: Option<PendingUpdateInstall>,
+    pub available_update: Option<ReleaseInfo>,
     pub logo_texture: Option<egui::TextureHandle>,
     pub cmdline_input: String,
     pub cmd_history: Vec<String>,
@@ -57,7 +73,7 @@ impl CommanderApp {
         theme::install_fonts(&cc.egui_ctx);
 
         let config = AppConfig::load();
-        theme::apply_google_theme(&cc.egui_ctx, config.dark_mode);
+        theme::apply_google_theme(&cc.egui_ctx, config.classic_mode);
         let fallback_dir = default_start_dir();
 
         let left_dir = config
@@ -84,7 +100,7 @@ impl CommanderApp {
 
         let logo_texture = load_logo_texture(&cc.egui_ctx);
 
-        Self {
+        let mut app = Self {
             config,
             left,
             right,
@@ -92,13 +108,22 @@ impl CommanderApp {
             modal: ActiveModal::None,
             active_job: None,
             pending_sftp_connect: None,
+            pending_update_check: None,
+            pending_update_install: None,
+            available_update: None,
             logo_texture,
             cmdline_input: String::new(),
             cmd_history: Vec::new(),
             cmd_history_idx: None,
             toast: None,
             allow_close: false,
+        };
+
+        if app.config.auto_check_updates {
+            app.start_update_check(&cc.egui_ctx, true);
         }
+
+        app
     }
 
     fn active_pane(&self) -> &PaneState {
@@ -154,6 +179,142 @@ impl CommanderApp {
         self.config.right_sort = self.right.sort_by;
         self.config.right_asc = self.right.sort_asc;
         self.config.save();
+    }
+
+    fn start_update_check(&mut self, ctx: &Context, silent: bool) {
+        if self.pending_update_check.is_some() {
+            return;
+        }
+        let (tx, rx) = mpsc::channel();
+        let repaint_ctx = ctx.clone();
+        std::thread::spawn(move || {
+            let res = check_for_update();
+            let _ = tx.send(res);
+            repaint_ctx.request_repaint();
+        });
+        self.pending_update_check = Some(PendingUpdateCheck { silent, rx });
+        if !silent {
+            self.modal = ActiveModal::UpdateChecking;
+        }
+    }
+
+    fn poll_update_check(&mut self) {
+        let mut completed: Option<(bool, Result<UpdateCheckOutcome, String>)> = None;
+        if let Some(ref pending) = self.pending_update_check {
+            if let Ok(res) = pending.rx.try_recv() {
+                completed = Some((pending.silent, res));
+            }
+        }
+
+        if let Some((silent, res)) = completed {
+            self.pending_update_check = None;
+            let was_checking_modal = matches!(self.modal, ActiveModal::UpdateChecking);
+            match res {
+                Ok(UpdateCheckOutcome::UpdateAvailable(info)) => {
+                    let ver = info.version.clone();
+                    self.available_update = Some(info.clone());
+                    if !silent || was_checking_modal {
+                        self.modal = ActiveModal::UpdatePrompt { release: info };
+                    } else {
+                        self.set_toast(format!("Update {} available — click top bar to install", ver));
+                    }
+                }
+                Ok(UpdateCheckOutcome::UpToDate { current }) => {
+                    self.available_update = None;
+                    if !silent || was_checking_modal {
+                        self.modal = ActiveModal::None;
+                        self.set_toast(format!("Vibrain Commander {} is up to date.", current));
+                    }
+                }
+                Err(err) => {
+                    if !silent || was_checking_modal {
+                        self.modal = ActiveModal::Error {
+                            title: "Update Check Failed".to_string(),
+                            message: err,
+                        };
+                    }
+                }
+            }
+        }
+    }
+
+    fn start_silent_update(&mut self, ctx: &Context, release: ReleaseInfo) {
+        let version = release.version.clone();
+        let total = if crate::updater::is_portable_install() && release.portable_size > 0 {
+            release.portable_size
+        } else {
+            release.setup_size
+        };
+        let (tx, rx) = mpsc::channel();
+        let cancel_flag = Arc::new(AtomicBool::new(false));
+        let cancel_clone = Arc::clone(&cancel_flag);
+        let repaint_ctx = ctx.clone();
+
+        std::thread::spawn(move || {
+            let notify = move || repaint_ctx.request_repaint();
+            execute_silent_update(release, &tx, &cancel_clone, &notify);
+        });
+
+        self.pending_update_install = Some(PendingUpdateInstall { rx, cancel_flag });
+        self.modal = ActiveModal::Updating {
+            version,
+            downloaded: 0,
+            total,
+            installing: false,
+        };
+    }
+
+    fn poll_update_install(&mut self, ctx: &Context) {
+        let mut events = Vec::new();
+        if let Some(ref pending) = self.pending_update_install {
+            while let Ok(ev) = pending.rx.try_recv() {
+                events.push(ev);
+            }
+        }
+
+        for ev in events {
+            match ev {
+                UpdateInstallEvent::Progress { downloaded, total } => {
+                    if let ActiveModal::Updating {
+                        downloaded: ref mut d,
+                        total: ref mut t,
+                        ..
+                    } = self.modal
+                    {
+                        *d = downloaded;
+                        *t = total;
+                    }
+                }
+                UpdateInstallEvent::Installing => {
+                    if let ActiveModal::Updating {
+                        installing: ref mut inst,
+                        ..
+                    } = self.modal
+                    {
+                        *inst = true;
+                    }
+                }
+                UpdateInstallEvent::ReadyToExit => {
+                    self.pending_update_install = None;
+                    self.modal = ActiveModal::None;
+                    self.allow_close = true;
+                    self.persist_config();
+                    ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+                }
+                UpdateInstallEvent::Cancelled => {
+                    self.pending_update_install = None;
+                    self.modal = ActiveModal::None;
+                    self.set_toast("Update cancelled.");
+                }
+                UpdateInstallEvent::Failed(err) => {
+                    self.pending_update_install = None;
+                    self.modal = ActiveModal::Error {
+                        title: "Auto-Update Failed".to_string(),
+                        message: err,
+                    };
+                }
+            }
+        }
     }
 
     fn poll_sftp_connect(&mut self) {
@@ -648,6 +809,14 @@ impl CommanderApp {
                 self.modal = ActiveModal::None;
                 self.set_toast("SFTP connection cancelled.");
             }
+            ModalOutcome::StartSilentUpdate(release) => {
+                self.start_silent_update(ctx, release);
+            }
+            ModalOutcome::CancelSilentUpdate => {
+                if let Some(ref pending) = self.pending_update_install {
+                    pending.cancel_flag.store(true, Ordering::Relaxed);
+                }
+            }
             ModalOutcome::RunAction(act) => {
                 self.modal = ActiveModal::None;
                 self.handle_action(ctx, act);
@@ -802,13 +971,13 @@ impl CommanderApp {
                 self.config.save();
             }
             Action::ToggleTheme => {
-                self.config.dark_mode = !self.config.dark_mode;
-                theme::apply_google_theme(ctx, self.config.dark_mode);
+                self.config.classic_mode = !self.config.classic_mode;
+                theme::apply_google_theme(ctx, self.config.classic_mode);
                 self.config.save();
-                self.set_toast(if self.config.dark_mode {
-                    "Switched to Dark Mode"
+                self.set_toast(if self.config.classic_mode {
+                    "Switched to Classic (Norton Commander) Theme"
                 } else {
-                    "Switched to Light Mode"
+                    "Switched to Light Theme"
                 });
             }
             Action::NavigateTo(side, path) => {
@@ -867,6 +1036,16 @@ impl CommanderApp {
             }
             Action::OpenAbout => {
                 self.modal = ActiveModal::About;
+            }
+            Action::CheckForUpdates { silent } => {
+                self.start_update_check(ctx, silent);
+            }
+            Action::OpenUpdateModal => {
+                if let Some(rel) = self.available_update.clone() {
+                    self.modal = ActiveModal::UpdatePrompt { release: rel };
+                } else {
+                    self.start_update_check(ctx, false);
+                }
             }
             Action::OpenUserMenu => {
                 self.modal = ActiveModal::UserMenu { cursor: 0 };
@@ -1177,6 +1356,8 @@ impl CommanderApp {
 impl eframe::App for CommanderApp {
     fn update(&mut self, ctx: &Context, _frame: &mut eframe::Frame) {
         self.poll_sftp_connect();
+        self.poll_update_check();
+        self.poll_update_install(ctx);
         self.poll_active_job();
 
         if ctx.input(|i| i.viewport().close_requested()) && !self.allow_close {
@@ -1192,15 +1373,20 @@ impl eframe::App for CommanderApp {
         }
 
         let mut actions: Vec<Action> = Vec::new();
-        let pal = Palette::for_mode(self.config.dark_mode);
+        let pal = Palette::for_mode(self.config.classic_mode);
         let any_sftp = self.left.is_remote() || self.right.is_remote();
 
         // 1. Top App Bar
+        let avail_ver = self
+            .available_update
+            .as_ref()
+            .map(|r| r.version.as_str());
         show_menu_bar(
             ctx,
             &mut self.config,
             self.active_side,
             any_sftp,
+            avail_ver,
             self.logo_texture.as_ref(),
             &pal,
             &mut actions,

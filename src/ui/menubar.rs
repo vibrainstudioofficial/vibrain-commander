@@ -4,11 +4,13 @@ use crate::fs::listing::SortKey;
 use crate::theme::{self, Palette};
 use egui::{Context, RichText, Rounding, Sense, Stroke, TopBottomPanel, Vec2};
 
+#[allow(clippy::too_many_arguments)]
 pub fn show_menu_bar(
     ctx: &Context,
     config: &mut AppConfig,
     active_side: PaneSide,
     any_sftp_connected: bool,
+    available_update_ver: Option<&str>,
     logo: Option<&egui::TextureHandle>,
     pal: &Palette,
     actions: &mut Vec<Action>,
@@ -170,10 +172,10 @@ pub fn show_menu_bar(
                             ui.close_menu();
                         }
 
-                        let theme_txt = if config.dark_mode {
-                            "[x] Dark Mode"
+                        let theme_txt = if config.classic_mode {
+                            "[x] Classic Theme (Norton Commander)"
                         } else {
-                            "[ ] Dark Mode"
+                            "[ ] Classic Theme (Norton Commander)"
                         };
                         if ui.button(theme_txt).clicked() {
                             actions.push(Action::ToggleTheme);
@@ -191,7 +193,22 @@ pub fn show_menu_bar(
                             ui.close_menu();
                         }
 
+                        let auto_upd_txt = if config.auto_check_updates {
+                            "[x] Auto-Check Updates on Startup"
+                        } else {
+                            "[ ] Auto-Check Updates on Startup"
+                        };
+                        if ui.button(auto_upd_txt).clicked() {
+                            config.auto_check_updates = !config.auto_check_updates;
+                            config.save();
+                            ui.close_menu();
+                        }
+
                         ui.separator();
+                        if ui.button("Check for Updates...").clicked() {
+                            actions.push(Action::CheckForUpdates { silent: false });
+                            ui.close_menu();
+                        }
                         if ui.button("Shortcuts & Help (F1)").clicked() {
                             actions.push(Action::OpenHelp);
                             ui.close_menu();
@@ -220,19 +237,19 @@ pub fn show_menu_bar(
                         actions.push(Action::OpenHelp);
                     }
 
-                    let dark_now = config.dark_mode;
-                    let theme_tip = if dark_now {
-                        "Switch to Light Mode"
+                    let classic_now = config.classic_mode;
+                    let theme_tip = if classic_now {
+                        "Switch to Light Theme"
                     } else {
-                        "Switch to Dark Mode"
+                        "Switch to Classic (Norton Commander) Theme"
                     };
                     if icon_btn(
                         ui,
                         "btn_theme",
                         theme_tip,
-                        false,
+                        classic_now,
                         pal,
-                        |p, r, c, bg| theme::draw_icon_theme(p, r, c, bg, dark_now),
+                        |p, r, c, bg| theme::draw_icon_theme(p, r, c, bg, classic_now),
                     ) {
                         actions.push(Action::ToggleTheme);
                     }
@@ -284,6 +301,27 @@ pub fn show_menu_bar(
                         |p, r, c, _bg| theme::draw_icon_sftp(p, r, c),
                     ) {
                         actions.push(Action::OpenSftpManager(active_side));
+                    }
+
+                    if let Some(ver) = available_update_ver {
+                        if ui
+                            .add(
+                                egui::Button::new(
+                                    RichText::new(format!("Update {}", ver))
+                                        .font(theme::mono_font(11.5))
+                                        .color(egui::Color32::WHITE)
+                                        .strong(),
+                                )
+                                .fill(theme::GOOGLE_GREEN)
+                                .stroke(Stroke::NONE)
+                                .rounding(Rounding::ZERO)
+                                .min_size(Vec2::new(0.0, 26.0)),
+                            )
+                            .on_hover_text("New Vibrain Commander version available — click to install silently")
+                            .clicked()
+                        {
+                            actions.push(Action::OpenUpdateModal);
+                        }
                     }
                 });
             });

@@ -56,7 +56,7 @@ pub fn show_viewer_modal(
             ui.painter().rect_filled(
                 rect,
                 Rounding::ZERO,
-                Color32::from_black_alpha(if pal.dark { 150 } else { 95 }),
+                Color32::from_black_alpha(if pal.classic { 150 } else { 95 }),
             );
         });
 

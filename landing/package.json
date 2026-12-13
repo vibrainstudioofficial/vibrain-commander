@@ -1,6 +1,6 @@
 {
   "name": "vibrain-commander-landing",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Cloudflare Worker landing page for Vibrain Commander (commander.vibrain.id)",
   "scripts": {

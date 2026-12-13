@@ -1,6 +1,6 @@
 # Build Portable ZIP and Windows Setup Installer for Vibrain Commander
 param(
-    [string]$Version = "0.1.0",
+    [string]$Version = "1.0.0",
     [switch]$SkipBuild
 )
 

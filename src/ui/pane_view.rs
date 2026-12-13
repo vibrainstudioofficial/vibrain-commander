@@ -472,11 +472,19 @@ pub fn show_pane(
             let sep1_x = row_rect.left() + name_col_w;
             let sep2_x = sep1_x + size_col_w;
 
-            // Name text
+            // Name text (Classic NC uses bright white for folders & bright yellow for selected items!)
             let name_fg = if is_cursor && is_active {
-                pal.cursor_active_fg
+                if pal.classic && is_selected {
+                    theme::NC_YELLOW
+                } else {
+                    pal.cursor_active_fg
+                }
+            } else if pal.classic && is_selected {
+                theme::NC_YELLOW
             } else if entry.is_hidden || entry.is_system {
                 pal.text_muted
+            } else if pal.classic && (entry.is_dir || entry.is_parent) {
+                Color32::WHITE
             } else {
                 pal.text_primary
             };
@@ -738,7 +746,9 @@ fn draw_column_headers(
     };
 
     let col_color = |k: SortKey| {
-        if sort_by == k {
+        if pal.classic {
+            theme::NC_YELLOW
+        } else if sort_by == k {
             pal.active_ring
         } else {
             pal.text_secondary

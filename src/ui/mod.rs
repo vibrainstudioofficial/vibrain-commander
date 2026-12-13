@@ -35,7 +35,7 @@ pub fn show_material_dialog(
             ui.painter().rect_filled(
                 rect,
                 Rounding::ZERO,
-                Color32::from_black_alpha(if pal.dark { 155 } else { 100 }),
+                Color32::from_black_alpha(if pal.classic { 155 } else { 100 }),
             );
         });
 
@@ -52,7 +52,7 @@ pub fn show_material_dialog(
                     offset: Vec2::new(3.0, 5.0),
                     blur: 14.0,
                     spread: 0.0,
-                    color: Color32::from_black_alpha(if pal.dark { 130 } else { 45 }),
+                    color: Color32::from_black_alpha(if pal.classic { 160 } else { 45 }),
                 })
                 .inner_margin(egui::Margin::symmetric(20.0, 16.0))
                 .show(ui, |ui| {
