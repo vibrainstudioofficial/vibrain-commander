@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Vibrain Commander — Fast Dual-Pane File Explorer &amp; SFTP Client in Rust</title>
+  <meta name="description" content="Fast, keyboard-first dual-pane desktop file explorer & FileZilla-style SFTP client built in 100% Rust. 7.5 MB standalone binary for Windows, MIT Open Source." />
+  <link rel="icon" href="/favicon.ico" />
+  <link rel="canonical" href="https://commander.vibrain.id/" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://commander.vibrain.id/" />
+  <meta property="og:title" content="Vibrain Commander — Dual-Pane File Explorer & SFTP Client" />
+  <meta property="og:description" content="The speed of Norton Commander meets FileZilla SFTP in a crisp 7.5 MB pure-Rust Windows desktop app. Open Source (MIT)." />
+  <meta property="og:image" content="https://commander.vibrain.id/logo.png" />
+  <meta name="twitter:card" content="summary" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Top Sharp Navigation Bar -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a class="brand" href="#top" aria-label="Vibrain Commander Home">
+        <img src="/logo.png" alt="Vibrain Commander" width="28" height="28" />
+        <span class="brand-name">Vibrain Commander</span>
+        <span class="badge-ver" id="nav-version">v0.1.0</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="#features">Features</a>
+        <a href="#sftp">SFTP</a>
+        <a href="#shortcuts">Shortcuts</a>
+        <a href="#download">Download</a>
+        <a href="https://github.com/vibrainstudioofficial/vibrain-commander" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="icon-btn" id="theme-toggle" title="Toggle Light / Dark Theme" aria-label="Toggle Light or Dark Theme">
+          <svg id="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v3M12 19v3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M2 12h3M19 12h3M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12"></path>
+          </svg>
+          <svg id="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+        <a class="btn btn-primary btn-sm" href="#download">Download</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero-copy">
+          <div class="eyebrow">
+            <span class="dot-green"></span>
+            <span>100% PURE RUST · OPEN SOURCE MIT · WINDOWS x64</span>
+          </div>
+          <h1>
+            Dual-Pane Speed.<br />
+            <span class="accent-gradient">Built-in SFTP.</span> Zero Bloat.
+          </h1>
+          <p class="lead">
+            <strong>Vibrain Commander</strong> fuses the legendary keyboard-first workflow of
+            <em>Norton Commander</em> with a FileZilla-style <em>SFTP client</em> inside a crisp,
+            sharp-edged native desktop app. No Electron. No OpenSSL. Just 7.5&nbsp;MB of pure Rust speed.
+          </p>
+
+          <div class="cta-row">
+            <a class="btn btn-primary" id="hero-setup-btn" href="/download/setup">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <span>Download Setup (.exe)</span>
+              <span class="btn-meta" id="hero-setup-size">4.59 MB</span>
+            </a>
+
+            <a class="btn btn-secondary" id="hero-portable-btn" href="/download/portable">
+              <span>Portable (.zip)</span>
+              <span class="btn-meta" id="hero-portable-size">3.51 MB</span>
+            </a>
+
+            <a class="btn btn-ghost" href="https://github.com/vibrainstudioofficial/vibrain-commander" target="_blank" rel="noopener">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.54-3.87-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.16 1.18a10.9 10.9 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.7 5.38-5.27 5.67.41.36.78 1.07.78 2.15v3.19c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/>
+              </svg>
+              <span>Star on GitHub</span>
+            </a>
+          </div>
+
+          <div class="hero-submeta">
+            <span>Latest: <strong id="hero-version">v0.1.0</strong></span>
+            <span>·</span>
+            <span>Windows 10 / 11 (x64)</span>
+            <span>·</span>
+            <a id="hero-checksums" href="https://github.com/vibrainstudioofficial/vibrain-commander/releases/download/v0.1.0/SHA256SUMS.txt" target="_blank" rel="noopener">SHA-256 Checksums</a>
+          </div>
+        </div>
+
+        <!-- Interactive Dual-Pane App Preview -->
+        <div class="app-window" id="demo-window" aria-label="Interactive Vibrain Commander Preview">
+          <div class="win-menubar">
+            <div class="win-menu-left">
+              <img src="/logo.png" alt="" width="18" height="18" />
+              <span>Left</span>
+              <span>Files</span>
+              <span>Commands</span>
+              <span>Options</span>
+              <span>Right</span>
+            </div>
+            <div class="win-menu-right">
+              <button class="win-icon-btn active-sftp" data-demo-action="sftp" title="SFTP Connected">SFTP</button>
+              <button class="win-icon-btn" data-demo-action="swap" title="Swap Panels (Ctrl+U)">⇄</button>
+              <button class="win-icon-btn" data-demo-action="refresh" title="Refresh (Ctrl+R)">↻</button>
+            </div>
+          </div>
+
+          <div class="win-panes">
+            <!-- Left Local Pane -->
+            <div class="win-pane active" id="demo-pane-left" data-pane="left">
+              <div class="pane-hdr">
+                <span class="pane-dot"></span>
+                <span class="drive-badge">D:\</span>
+                <span class="crumbs">D: <em>›</em> project <em>›</em> <strong>vibrain-commander</strong></span>
+                <span class="filter-chip">Filter</span>
+              </div>
+              <div class="pane-cols">
+                <span>Name ▲</span>
+                <span class="col-r">Size</span>
+                <span>Modified</span>
+              </div>
+              <div class="pane-rows" id="demo-rows-left"></div>
+              <div class="pane-footer">
+                <div class="footer-detail" id="demo-footer-left">target\release\commander.exe · 7.58 MB</div>
+                <div class="footer-bar-row">
+                  <span class="storage-bar"><span class="storage-fill blue" style="width:42%"></span></span>
+                  <span>6 items · 142.8 GB free [D: Data]</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right SFTP Pane -->
+            <div class="win-pane" id="demo-pane-right" data-pane="right">
+              <div class="pane-hdr">
+                <span class="pane-dot"></span>
+                <span class="sftp-badge">SFTP: root@prod.vibrain.id</span>
+                <span class="crumbs">/ <em>/</em> var <em>/</em> www <em>/</em> <strong>app</strong></span>
+                <span class="filter-chip">Filter</span>
+              </div>
+              <div class="pane-cols">
+                <span>Name ▲</span>
+                <span class="col-r">Size</span>
+                <span>Modified</span>
+              </div>
+              <div class="pane-rows" id="demo-rows-right"></div>
+              <div class="pane-footer">
+                <div class="footer-detail" id="demo-footer-right">SFTP connected via SSH Ed25519 key</div>
+                <div class="footer-bar-row">
+                  <span>SFTP root@prod.vibrain.id · 5 items</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="win-cmdline">
+            <span class="cmd-prompt">&gt;_</span>
+            <span class="cmd-path" id="demo-cmd-path">D:\project\vibrain-commander</span>
+            <span class="cmd-hint">Click any row, swap panels, or press F5 Copy below to test</span>
+            <span class="cmd-toast" id="demo-toast" hidden>Uploaded release.zip via SFTP</span>
+          </div>
+
+          <div class="win-dock">
+            <button class="dock-btn" data-demo-action="help"><kbd>F1</kbd> Help</button>
+            <button class="dock-btn" data-demo-action="sftp"><kbd>F2</kbd> Menu</button>
+            <button class="dock-btn" data-demo-action="view"><kbd>F3</kbd> View</button>
+            <button class="dock-btn" data-demo-action="edit"><kbd>F4</kbd> Edit</button>
+            <button class="dock-btn tint-blue" data-demo-action="copy"><kbd>F5</kbd> Copy</button>
+            <button class="dock-btn tint-blue" data-demo-action="move"><kbd>F6</kbd> Move</button>
+            <button class="dock-btn tint-green" data-demo-action="mkdir"><kbd>F7</kbd> New Dir</button>
+            <button class="dock-btn tint-red" data-demo-action="delete"><kbd>F8</kbd> Delete</button>
+            <button class="dock-btn" data-demo-action="swap"><kbd>F9</kbd> Actions</button>
+            <button class="dock-btn" data-demo-action="quit"><kbd>F10</kbd> Quit</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Metrics Strip -->
+    <section class="stats-strip">
+      <div class="container stats-grid">
+        <div class="stat-item">
+          <div class="stat-val">7.58 MB</div>
+          <div class="stat-lbl">Single Native .exe</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-val">100% Rust</div>
+          <div class="stat-lbl">egui + russh-sftp</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-val">60 FPS</div>
+          <div class="stat-lbl">Virtualized 10k+ Files</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-val">F1–F10</div>
+          <div class="stat-lbl">Keyboard-First UX</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-val">MIT</div>
+          <div class="stat-lbl">Free &amp; Open Source</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features Grid -->
+    <section class="section" id="features">
+      <div class="container">
+        <div class="section-head">
+          <h2>Engineered for Speed, Clarity &amp; Daily Power</h2>
+          <p>Every panel, dialog, and shortcut is designed so your hands stay on the keyboard and zero frames are wasted.</p>
+        </div>
+
+        <div class="feature-grid">
+          <article class="card">
+            <div class="card-accent blue"></div>
+            <h3>Dual-Pane Workflow</h3>
+            <p>Two independent panels with clickable breadcrumbs, instant <code>Tab</code> switching, <code>Ctrl+U</code> panel swap, <code>Alt+S</code> sync, and zero-allocation sorting across thousands of files.</p>
+          </article>
+
+          <article class="card">
+            <div class="card-accent green"></div>
+            <h3>Built-in FileZilla-Style SFTP</h3>
+            <p>Connect to Linux/Unix servers right inside either panel via <code>Ctrl+K</code>. Supports Password &amp; SSH Private Keys (<code>id_ed25519</code>/<code>id_rsa</code>) with saved Site Manager profiles.</p>
+          </article>
+
+          <article class="card">
+            <div class="card-accent yellow"></div>
+            <h3>Async File Engine</h3>
+            <p>Chunked background transfers for local Copy/Move and SFTP Upload/Download with real-time byte progress bar, cancel mid-transfer, and Overwrite/Skip conflict dialogs.</p>
+          </article>
+
+          <article class="card">
+            <div class="card-accent blue"></div>
+            <h3>Text &amp; Hex Viewer (<code>F3</code>)</h3>
+            <p>Zero-clone built-in file viewer with instant search (<code>F7</code>/<code>Ctrl+F</code>), line numbers, word-wrap, and automatic binary hex dump — works for both local &amp; remote SFTP files.</p>
+          </article>
+
+          <article class="card">
+            <div class="card-accent red"></div>
+            <h3>Safe Native Windows Integration</h3>
+            <p><code>F8</code> moves files to the Windows Recycle Bin by default (<code>Shift+F8</code> for permanent delete), instant Drive Picker (<code>Alt+F1</code>/<code>Alt+F2</code>) with storage bars, and zero console window.</p>
+          </article>
+
+          <article class="card">
+            <div class="card-accent green"></div>
+            <h3>True Portable Mode</h3>
+            <p>Run straight from a USB stick with <code>portable.flag</code> — saves <code>config.toml</code> right next to the executable without touching <code>%APPDATA%</code> or Windows Registry.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- SFTP Spotlight -->
+    <section class="section section-alt" id="sftp">
+      <div class="container sftp-grid">
+        <div>
+          <div class="eyebrow"><span class="dot-green"></span><span>PURE RUST SSH / SFTP</span></div>
+          <h2>Local Windows on the Left.<br />Production Server on the Right.</h2>
+          <p class="muted">
+            Powered by <code>russh</code> + <code>russh-sftp</code> with pure-Rust cryptography — no OpenSSL DLLs, no external SSH client required.
+          </p>
+          <ul class="check-list">
+            <li><strong>Site Manager (<code>Ctrl+K</code>)</strong> — Save server profiles without storing plaintext passwords on disk.</li>
+            <li><strong>One-Key Transfers (<code>F5</code> / <code>F6</code>)</strong> — Recursive folder upload &amp; download with byte-level progress and cancel.</li>
+            <li><strong>Full Remote Management</strong> — Remote <code>F3</code> view, <code>F7</code> nested mkdir, <code>Shift+F6</code> rename, <code>F8</code> recursive delete, and <code>cd /path</code>.</li>
+          </ul>
+        </div>
+        <div class="sftp-card">
+          <div class="sftp-card-hdr">
+            <span class="sftp-stripe"></span>
+            <strong>SFTP Site Manager (Ctrl+K)</strong>
+          </div>
+          <div class="sftp-card-body">
+            <div class="sftp-row"><span class="k">Protocol</span><span class="v">SFTP — SSH File Transfer Protocol (v3)</span></div>
+            <div class="sftp-row"><span class="k">Auth</span><span class="v">Password · OpenSSH Ed25519 / RSA / ECDSA Key</span></div>
+            <div class="sftp-row"><span class="k">Target</span><span class="v">Left Panel or Right Panel (simultaneous)</span></div>
+            <div class="sftp-row"><span class="k">Transfer</span><span class="v">64 KB chunked async stream · Conflict modal</span></div>
+            <div class="sftp-row"><span class="k">Security</span><span class="v">Passwords never written to config.toml</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Keybindings Cheat Sheet -->
+    <section class="section" id="shortcuts">
+      <div class="container">
+        <div class="section-head">
+          <h2>Keyboard-First Cheat Sheet</h2>
+          <p>Familiar Norton Commander muscle memory, enhanced with modern shortcuts.</p>
+        </div>
+
+        <div class="tabs" role="tablist">
+          <button class="tab active" data-tab="fkeys" role="tab" aria-selected="true">Function Keys (F1–F10)</button>
+          <button class="tab" data-tab="nav" role="tab" aria-selected="false">Navigation &amp; SFTP</button>
+          <button class="tab" data-tab="select" role="tab" aria-selected="false">Selection &amp; Command Bar</button>
+        </div>
+
+        <div class="shortcut-table" id="shortcut-list"></div>
+      </div>
+    </section>
+
+    <!-- Download & Build Section -->
+    <section class="section section-alt" id="download">
+      <div class="container">
+        <div class="section-head">
+          <h2>Download Vibrain Commander</h2>
+          <p>Choose the Windows installer, zero-install Portable ZIP, or compile straight from source.</p>
+        </div>
+
+        <div class="dl-grid">
+          <div class="dl-card featured">
+            <div class="dl-tag green">RECOMMENDED</div>
+            <h3>Windows Setup Installer</h3>
+            <p class="muted">Native Inno Setup installer with Start Menu &amp; Desktop shortcuts and standard Windows uninstaller.</p>
+            <div class="dl-file" id="dl-setup-name">VibrainCommander-0.1.0-win64-setup.exe</div>
+            <a class="btn btn-primary btn-full" id="dl-setup-link" href="/download/setup">
+              Download Setup (<span id="dl-setup-size">4.59 MB</span>)
+            </a>
+          </div>
+
+          <div class="dl-card">
+            <div class="dl-tag blue">USB READY</div>
+            <h3>Portable Edition (.zip)</h3>
+            <p class="muted">Unzip anywhere and run <code>VibrainCommander.exe</code>. Keeps <code>config.toml</code> inside its own folder via <code>portable.flag</code>.</p>
+            <div class="dl-file" id="dl-portable-name">VibrainCommander-0.1.0-win64-portable.zip</div>
+            <a class="btn btn-secondary btn-full" id="dl-portable-link" href="/download/portable">
+              Download Portable (<span id="dl-portable-size">3.51 MB</span>)
+            </a>
+          </div>
+
+          <div class="dl-card">
+            <div class="dl-tag neutral">OPEN SOURCE</div>
+            <h3>Build from Source</h3>
+            <p class="muted">Requires Rust (MSVC toolchain on Windows). Clone, test, and compile in minutes:</p>
+            <pre class="code-box"><code id="build-cmd">git clone https://github.com/vibrainstudioofficial/vibrain-commander.git
+cd vibrain-commander
+cargo build --release</code></pre>
+            <button class="btn btn-ghost btn-full" id="copy-build-btn">Copy Build Commands</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="/logo.png" alt="" width="24" height="24" />
+        <div>
+          <strong>Vibrain Commander</strong>
+          <div class="muted-sm">Open Source under MIT License · © 2026 Vibrain Solusi Technology</div>
+        </div>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/vibrainstudioofficial/vibrain-commander" target="_blank" rel="noopener">Repository</a>
+        <a href="https://github.com/vibrainstudioofficial/vibrain-commander/releases" target="_blank" rel="noopener">Releases</a>
+        <a href="https://github.com/vibrainstudioofficial/vibrain-commander/tree/main/doc" target="_blank" rel="noopener">Documentation</a>
+        <a href="https://github.com/vibrainstudioofficial/vibrain-commander/issues" target="_blank" rel="noopener">Issues</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>
