@@ -188,7 +188,8 @@ impl CommanderApp {
         let (tx, rx) = mpsc::channel();
         let repaint_ctx = ctx.clone();
         std::thread::spawn(move || {
-            let res = check_for_update();
+            let res = std::panic::catch_unwind(check_for_update)
+                .unwrap_or_else(|_| Err("Unexpected error while checking for updates.".to_string()));
             let _ = tx.send(res);
             repaint_ctx.request_repaint();
         });
@@ -252,7 +253,15 @@ impl CommanderApp {
 
         std::thread::spawn(move || {
             let notify = move || repaint_ctx.request_repaint();
-            execute_silent_update(release, &tx, &cancel_clone, &notify);
+            let res = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                execute_silent_update(release, &tx, &cancel_clone, &notify);
+            }));
+            if res.is_err() {
+                let _ = tx.send(UpdateInstallEvent::Failed(
+                    "Unexpected error during update download/install.".to_string(),
+                ));
+                notify();
+            }
         });
 
         self.pending_update_install = Some(PendingUpdateInstall { rx, cancel_flag });

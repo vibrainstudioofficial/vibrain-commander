@@ -87,7 +87,12 @@ pub fn is_newer_version(current: &str, latest: &str) -> bool {
 }
 
 fn build_agent(connect_secs: u64, global_secs: Option<u64>) -> ureq::Agent {
+    let tls = ureq::tls::TlsConfig::builder()
+        .provider(ureq::tls::TlsProvider::NativeTls)
+        .root_certs(ureq::tls::RootCerts::PlatformVerifier)
+        .build();
     let mut builder = ureq::Agent::config_builder()
+        .tls_config(tls)
         .timeout_connect(Some(Duration::from_secs(connect_secs)))
         .user_agent(format!("VibrainCommander/{}", CURRENT_VERSION));
     if let Some(g) = global_secs {
@@ -102,7 +107,8 @@ pub fn fetch_latest_release() -> Result<ReleaseInfo, String> {
     // 1. Primary: Cloudflare Worker edge-cached endpoint (fast, no GitHub API rate limit)
     if let Ok(mut resp) = agent.get(PRIMARY_RELEASE_API).call() {
         if let Ok(info) = resp.body_mut().read_json::<ReleaseInfo>() {
-            if !info.version.is_empty() && (!info.setup_url.is_empty() || !info.portable_url.is_empty())
+            if !info.version.is_empty()
+                && (!info.setup_url.is_empty() || !info.portable_url.is_empty())
             {
                 return Ok(info);
             }
@@ -128,7 +134,9 @@ pub fn fetch_latest_release() -> Result<ReleaseInfo, String> {
         version: gh.tag_name,
         published_at: gh.published_at.chars().take(10).collect(),
         html_url: gh.html_url,
-        setup_url: setup.map(|a| a.browser_download_url.clone()).unwrap_or_default(),
+        setup_url: setup
+            .map(|a| a.browser_download_url.clone())
+            .unwrap_or_default(),
         setup_size: setup.map(|a| a.size).unwrap_or(0),
         portable_url: portable
             .map(|a| a.browser_download_url.clone())
@@ -238,8 +246,8 @@ fn download_file(
         .unwrap_or(fallback_total);
 
     let mut reader = resp.body_mut().as_reader();
-    let mut out =
-        File::create(dest).map_err(|e| format!("Cannot create temp file {}: {}", dest.display(), e))?;
+    let mut out = File::create(dest)
+        .map_err(|e| format!("Cannot create temp file {}: {}", dest.display(), e))?;
 
     let mut buf = vec![0u8; 64 * 1024];
     let mut downloaded: u64 = 0;
@@ -366,5 +374,17 @@ mod tests {
         assert!(is_newer_version("1.0.9", "v1.1.0"));
         assert!(!is_newer_version("1.0.0", "v1.0.0"));
         assert!(!is_newer_version("1.1.0", "1.0.9"));
+    }
+
+    #[test]
+    fn builds_native_tls_agent_without_panic() {
+        let _agent = build_agent(5, Some(10));
+    }
+
+    #[test]
+    #[ignore]
+    fn live_check_for_update_succeeds() {
+        let res = check_for_update();
+        assert!(res.is_ok(), "live update check failed: {:?}", res);
     }
 }
